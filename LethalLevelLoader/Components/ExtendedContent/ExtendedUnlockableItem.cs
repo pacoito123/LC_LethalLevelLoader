@@ -91,5 +91,10 @@ namespace LethalLevelLoader
                 }
             }
         }
+
+        internal struct ExtendedUnlockableItemPriceComparer(bool ascending = true) : IComparer<ExtendedUnlockableItem>
+        {
+            public readonly int Compare(ExtendedUnlockableItem a, ExtendedUnlockableItem b) => (ascending) ? a.ItemCost - b.ItemCost : b.ItemCost - a.ItemCost;
+        }
     }
 }

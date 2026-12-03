@@ -5,6 +5,7 @@
 
 **<details><summary>Fixes</summary>**
 
+* Fixed custom ExtendedUnlockableItem ship upgrades not being listed in the store page catalog
 * Fixed various TerminalNode fields in vanilla ExtendedUnlockableItems not being properly set
 
 </details>

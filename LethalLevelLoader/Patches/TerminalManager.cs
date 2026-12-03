@@ -32,6 +32,7 @@ namespace LethalLevelLoader
         internal static TerminalKeyword routeDenyKeyword;
         internal static TerminalKeyword moonsKeyword;
         internal static TerminalKeyword viewKeyword;
+        internal static TerminalKeyword storeKeyword;
         internal static TerminalKeyword buyKeyword;
         internal static TerminalNode cancelRouteNode;
         internal static TerminalNode cancelPurchaseNode;
@@ -69,6 +70,7 @@ namespace LethalLevelLoader
             routeDenyKeyword = Terminal.terminalNodes.allKeywords[4];
             moonsKeyword = Terminal.terminalNodes.allKeywords[21];
             viewKeyword = Terminal.terminalNodes.allKeywords[19];
+            storeKeyword = Terminal.terminalNodes.allKeywords[7];
             buyKeyword = Terminal.terminalNodes.allKeywords[0];
             cancelRouteNode = routeKeyword.compatibleNouns[0].result.terminalOptions[0].result;
             cancelPurchaseNode = buyKeyword.compatibleNouns[0].result.terminalOptions[1].result;
@@ -270,6 +272,23 @@ namespace LethalLevelLoader
             }
         }
 
+        public static bool StoreUnlockableCataloguePage(ref TerminalNode currentNode, ref TerminalNode loadNode)
+        {
+            if (Terminal == null || Terminal.screenText == null || !TryGetShipUpgradesTerminalText(out string storePageText))
+                return (false);
+
+            Terminal.modifyingText = true;
+            Terminal.screenText.interactable = true;
+
+            Terminal.screenText.text = Terminal.TextPostProcess($"\n\n\n{storePageText}", Terminal.currentNode);
+            Terminal.currentText = Terminal.screenText.text;
+
+            Terminal.textAdded = 0;
+
+            Terminal.currentNode = storeKeyword.specialKeywordResult;
+            return (false);
+        }
+
         public static void AddTerminalNodeEventListener(TerminalNode node, LoadNodeAction action, LoadNodeActionType loadNodeActionType)
         {
             if (node != null && action != null)
@@ -420,6 +439,43 @@ namespace LethalLevelLoader
                 returnString += ' ';
 
             return returnString;
+        }
+
+        internal static bool TryGetShipUpgradesTerminalText(out string storePageText)
+        {
+            // storePageText = "Welcome to the Company store. \r\nUse words BUY and INFO on any item. \r\nOrder tools in bulk by typing a number.\r\n____________________________\r\n\r\n[buyableItemsList]\r\n[buyableVehiclesList]\r\nSHIP UPGRADES:\r\n[upgradesSelectionList]\r\n\r\n\r\nThe selection of ship decor rotates per-quota. Be sure to check back next week:\r\n------------------------------\r\n[unlockablesSelectionList]\r\n\r\n";
+            storePageText = string.Empty;
+
+            if (storeKeyword == null || storeKeyword.specialKeywordResult == null || string.IsNullOrEmpty(storeKeyword.specialKeywordResult.displayText))
+                return (false);
+
+            string[] lines = storeKeyword.specialKeywordResult.displayText.Split('\n', StringSplitOptions.None);
+
+            int upgradesBeginIndex = Array.FindIndex(lines, line => line.Contains("SHIP UPGRADES:", StringComparison.Ordinal));
+            if (upgradesBeginIndex == -1 || upgradesBeginIndex >= lines.Length - 1)
+            {
+                DebugHelper.LogWarning("Could not find start of the Ship Upgrades catalog in the store page. Using default text...", DebugType.Developer);
+                return (false);
+            }
+
+            int upgradesEndIndex = Array.FindIndex(lines, startIndex: ++upgradesBeginIndex, line => !line.StartsWith('*'));
+            if (upgradesEndIndex == -1 || upgradesEndIndex >= lines.Length)
+            {
+                DebugHelper.LogWarning("Could not find end of the Ship Upgrades catalog in the store page. Using default text...", DebugType.Developer);
+                return (false);
+            }
+
+            List<ExtendedUnlockableItem> allShipUpgrades = [.. PatchedContent.ExtendedUnlockableItems];
+            allShipUpgrades.RemoveAll(static unlockable => unlockable.UnlockableItem == null || !unlockable.UnlockableItem.alwaysInStock);
+            allShipUpgrades.Sort(new ExtendedUnlockableItem.ExtendedUnlockableItemPriceComparer(ascending: true));
+
+            string shipUpgradesListing = string.Empty;
+            foreach (ExtendedUnlockableItem extendedUnlockableItem in allShipUpgrades)
+                shipUpgradesListing += $"\n* {extendedUnlockableItem.UnlockableItem.unlockableName}    //    Price: ${extendedUnlockableItem.ItemCost}";
+            shipUpgradesListing += '\n';
+
+            storePageText = string.Join('\n', lines[..upgradesBeginIndex]) + shipUpgradesListing + string.Join('\n', lines[upgradesEndIndex..]);
+            return (true);
         }
 
         internal static TerminalKeyword TryFindAlternativeNoun(Terminal terminal, TerminalKeyword foundKeyword, string playerInput)

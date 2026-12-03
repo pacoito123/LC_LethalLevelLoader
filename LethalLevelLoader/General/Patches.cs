@@ -342,6 +342,8 @@ namespace LethalLevelLoader
                 foreach (ExtendedUnlockableItem customExtendedUnlockableItem in PatchedContent.CustomExtendedUnlockableItems)
                     if (customExtendedUnlockableItem.ContentType is not ContentType.External)
                         TerminalManager.CreateUnlockableItemTerminalData(customExtendedUnlockableItem);
+
+                TerminalManager.AddTerminalNodeEventListener(TerminalManager.storeKeyword.specialKeywordResult, TerminalManager.StoreUnlockableCataloguePage, TerminalManager.LoadNodeActionType.After);
             }
 
             DebugStopwatch.StartStopWatch("ExtendedFootstepSurface Injection");
