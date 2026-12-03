@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using LethalLevelLoader.Tools;
 using Unity.Netcode;
 using UnityEngine;
@@ -29,9 +30,11 @@ namespace LethalLevelLoader
 
         public void Initialize()
         {
-            name = UnlockableItem.unlockableName + "ExtendedUnlockableItem";
+            name = UnlockableItem.unlockableName.RemoveWhitespace() + "ExtendedUnlockableItem";
 
-            if (UnlockableItem.prefabObject == null)
+            if (ContentType is ContentType.Vanilla)
+                GetVanillaInfoNode();
+            else if (UnlockableItem.prefabObject != null)
                 ContentRestorer.RestoreAudioAssetReferencesInParent(UnlockableItem.prefabObject);
         }
 
@@ -46,6 +49,8 @@ namespace LethalLevelLoader
 
         internal override (bool result, string log) TryValidateContent()
         {
+            if (UnlockableItem == null)
+                return ((false, "UnlockableItem Was Null"));
             if (UnlockableItem.unlockableType == 1 && !UnlockableItem.alreadyUnlocked)
             {
                 if (UnlockableItem.prefabObject == null)
@@ -58,6 +63,33 @@ namespace LethalLevelLoader
             else if (UnlockableItem.unlockableType == 0 && UnlockableItem.suitMaterial == null)
                 return ((false, "Unlockable Suit Is Missing Suit Material"));
             return (base.TryValidateContent());
+        }
+
+        internal void GetVanillaInfoNode()
+        {
+            if (UnlockableItem == null) return;
+            if (TerminalManager.routeInfoKeyword == null || TerminalManager.routeInfoKeyword.compatibleNouns == null) return;
+
+            foreach (CompatibleNoun infoNoun in TerminalManager.routeInfoKeyword.compatibleNouns)
+            {
+                TerminalNode node = infoNoun?.result;
+                if (node != null && infoNoun.noun.word.EqualsSanitized(UnlockableItem.unlockableName))
+                {
+                    BuyInfoNode = infoNoun.result;
+                    return;
+                }
+            }
+
+            // Doing fuzzy search as fallback.
+            foreach (CompatibleNoun infoNoun in TerminalManager.routeInfoKeyword.compatibleNouns)
+            {
+                TerminalNode node = infoNoun?.result;
+                if (node != null && infoNoun.noun.word.ContainsSanitized(UnlockableItem.unlockableName, bothWays: true))
+                {
+                    BuyInfoNode = infoNoun.result;
+                    break;
+                }
+            }
         }
     }
 }

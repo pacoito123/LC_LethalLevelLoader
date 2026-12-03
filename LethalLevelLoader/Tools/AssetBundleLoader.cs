@@ -662,12 +662,45 @@ namespace LethalLevelLoader
         {
             foreach (UnlockableItem vanillaUnlockableItem in OriginalContent.UnlockableItems)
                 CreateVanillaExtendedUnlockableItem(vanillaUnlockableItem);
+
+            if (TerminalManager.buyKeyword == null) return;
+
+            List<UnlockableItem> unlockableItems = (Patches.StartOfRound == null || Patches.StartOfRound.unlockablesList == null) ? null
+                : Patches.StartOfRound.unlockablesList.unlockables;
+            if (unlockableItems == null) return;
+
+            foreach (CompatibleNoun compatibleNoun in TerminalManager.buyKeyword.compatibleNouns)
+            {
+                TerminalNode node = compatibleNoun?.result;
+                if (node == null || node.shipUnlockableID < 0 || node.shipUnlockableID >= unlockableItems.Count) continue;
+
+                UnlockableItem unlockableItem = unlockableItems[node.shipUnlockableID];
+                if (unlockableItem == null) continue;
+
+                ExtendedUnlockableItem extendedUnlockableItem = PatchedContent.ExtendedUnlockableItems.Find(i => i.UnlockableItem == unlockableItem);
+                if (extendedUnlockableItem == null)
+                {
+                    continue;
+                }
+
+                if (node.terminalOptions?.Length == 2)
+                {
+                    extendedUnlockableItem.BuyNode = node;
+
+                    if (!unlockableItem.alreadyUnlocked)
+                        extendedUnlockableItem.BuyConfirmNode = node.terminalOptions[0]?.result;
+
+                    extendedUnlockableItem.ItemCost = (extendedUnlockableItem.BuyConfirmNode == null) ? node.itemCost
+                        : extendedUnlockableItem.BuyConfirmNode.itemCost;
+                }
+            }
         }
 
         internal static void CreateVanillaExtendedUnlockableItem(UnlockableItem unlockableItem)
         {
             ExtendedUnlockableItem newExtendedVanillaUnlockableItem = ExtendedUnlockableItem.Create(unlockableItem);
             newExtendedVanillaUnlockableItem.ContentTags.Add(ExtendedMod.VanillaContentTag);
+            newExtendedVanillaUnlockableItem.Initialize();
             PatchedContent.VanillaMod.RegisterExtendedContent(newExtendedVanillaUnlockableItem);
             PatchedContent.ExtendedUnlockableItems.Add(newExtendedVanillaUnlockableItem);
         }

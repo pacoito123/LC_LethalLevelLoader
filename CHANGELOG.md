@@ -1,6 +1,16 @@
 **Changelog**
 --
 
+**<details><summary>Version 1.7.14</summary>**
+
+**<details><summary>Fixes</summary>**
+
+* Fixed various TerminalNode fields in vanilla ExtendedUnlockableItems not being properly set
+
+</details>
+
+</details>
+
 **<details><summary>Version 1.7.13</summary>**
 
 **<details><summary>Features</summary>**
