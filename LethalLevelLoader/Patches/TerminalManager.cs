@@ -1051,6 +1051,7 @@ namespace LethalLevelLoader
                 terminalNodeInfo.ResetValues();
             }
             terminalNodeInfo.clearPreviousText = true;
+            terminalNodeInfo.itemCost = extendedUnlockableItem.ItemCost;
             terminalNodeInfo.shipUnlockableID = extendedUnlockableItem.UnlockableItemID;
             terminalNodeInfo.creatureName = extendedUnlockableItem.UnlockableItem.unlockableName;
 
