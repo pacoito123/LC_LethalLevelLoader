@@ -15,6 +15,11 @@ namespace LethalLevelLoader
                 if (item.spawnPrefab != null)
                 {
                     TryAddReference(OriginalContent.Items, item);
+
+                    // Little extra validation, just getting rid of missing ItemGroups.
+                    item.spawnPositionTypes ??= [];
+                    item.spawnPositionTypes.RemoveAll(static itemGroup => itemGroup == null);
+
                     foundItemGroups.UnionWith(item.spawnPositionTypes);
                 }
             }
