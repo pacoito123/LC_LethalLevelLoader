@@ -1118,10 +1118,9 @@ namespace LethalLevelLoader
                 AddTerminalNodeEventListener(filterNode, TryRefreshMoonsCataloguePage, LoadNodeActionType.Before);
 
             //Simulate Keywords
-            List<string> simulateMoonsKeywords = new List<string>();
+            List<string> simulateMoonsKeywords = new List<string>(PatchedContent.ExtendedLevels.Count);
             foreach (ExtendedLevel extendedLevel in PatchedContent.ExtendedLevels)
-                if (extendedLevel.SelectableLevel.spawnEnemiesAndScrap) // Filter out Company moons.
-                    simulateMoonsKeywords.Add(extendedLevel.NumberlessPlanetName.Sanitized(toLower: false).RemoveWhitespace());
+                simulateMoonsKeywords.Add((extendedLevel.SelectableLevel.spawnEnemiesAndScrap) ? extendedLevel.NumberlessPlanetName.Sanitized(toLower: false).RemoveWhitespace() : string.Empty);
 
             int counter = 0;
             foreach (TerminalNode simulateNode in CreateTerminalEventNodes("Simulate", simulateMoonsKeywords))
@@ -1145,7 +1144,7 @@ namespace LethalLevelLoader
         internal static List<TerminalNode> CreateTerminalEventNodes(string newVerbKeywordWord, List<string> nounWords, List<string> terminalEventStrings = null, bool createNewVerbKeyword = true)
         {
             string sanitizedName = newVerbKeywordWord.Sanitized(toLower: false).RemoveWhitespace();
-            List<TerminalNode> newTerminalNodes = new List<TerminalNode>();
+            List<TerminalNode> newTerminalNodes = new List<TerminalNode>(nounWords.Count);
             TerminalKeyword verbKeyword = createNewVerbKeyword ? CreateNewTerminalKeyword()
                 : Array.Find(Terminal.terminalNodes.allKeywords, keyword => string.Equals(keyword.word.Sanitized(toLower: false).RemoveWhitespace(), sanitizedName, StringComparison.OrdinalIgnoreCase));
             if (verbKeyword == null)
@@ -1157,11 +1156,8 @@ namespace LethalLevelLoader
             terminalEventStrings ??= nounWords;
             if (nounWords.Count != terminalEventStrings.Count)
                 DebugHelper.LogError($"Number of event strings does not match number of noun words for TerminalKeyword {newVerbKeywordWord}! Some events may not be registered...", DebugType.Developer);
-            for (int i = 0; i < nounWords.Count; i++)
-            {
-                if (i > terminalEventStrings.Count) break;
-                newTerminalNodes.Add(CreateTerminalEventNode(verbKeyword, nounWords[i], terminalEventStrings[i]));
-            }
+            for (int i = 0; i < nounWords.Count && i < terminalEventStrings.Count; i++)
+                newTerminalNodes.Add((!string.IsNullOrEmpty(nounWords[i])) ? CreateTerminalEventNode(verbKeyword, nounWords[i], terminalEventStrings[i]) : null);
 
             return (newTerminalNodes);
         }

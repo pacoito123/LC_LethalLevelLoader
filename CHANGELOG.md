@@ -7,6 +7,8 @@
 
 * Fixed custom ExtendedUnlockableItem ship upgrades not being listed in the store page catalog
 * Fixed various TerminalNode fields in vanilla ExtendedUnlockableItems not being properly set
+* Fixed `simulate` TerminalNode field in ExtendedLevels not matching the correct moon in some cases
+  * Did not affect the actual percentage values displayed
 
 </details>
 
