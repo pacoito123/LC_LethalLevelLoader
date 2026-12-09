@@ -1,90 +1,51 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace LethalLevelLoader
 {
-    public class MatchingProperties : ScriptableObject
+    public abstract class MatchingProperties : ScriptableObject, ISerializationCallbackReceiver
     {
-        [Space(5)] public List<StringWithRarity> modNames = new List<StringWithRarity>();
-        [Space(5)] public List<StringWithRarity> authorNames = new List<StringWithRarity>();
+        public enum MatchingStrategyType { HighestWeight, LowestWeight, FirstMatch, LastMatch };
 
-        public static MatchingProperties Create(ExtendedContent extendedContent)
+        [field: Space(5)]
+        [field: SerializeField] public MatchingStrategyType MatchingStrategy { get; set; }
+
+        [Obsolete][HideInInspector] public List<StringWithRarity> modNames = new List<StringWithRarity>();
+        [Obsolete][HideInInspector] public List<StringWithRarity> authorNames = new List<StringWithRarity>();
+
+        public void OnBeforeSerialize() { }
+        public abstract void OnAfterDeserialize();
+    }
+
+    public abstract class MatchingProperties<T> : MatchingProperties where T : BaseMatch
+    {
+        [field: Space(5)]
+        [field: SerializeField] public List<T> Matches { get; set; } = [];
+
+        public override void OnAfterDeserialize() => ConvertObsoleteValues(clearLists: Application.isEditor);
+
+        private void OnValidate() => RefreshMatches();
+
+        protected abstract void ConvertObsoleteValues(bool clearLists);
+
+        protected void RefreshMatches()
         {
-            MatchingProperties matchingProperties = CreateInstance<MatchingProperties>();
-            matchingProperties.name = extendedContent.name + "MatchingProperties";
-            return (matchingProperties);
-        }
-
-        public int GetDynamicRarity(ExtendedContent extendedContent)
-        {
-            int returnRarity = 0;
-
-            if (modNames.Count > 0)
-                UpdateRarity(ref returnRarity, GetHighestRarityViaMatchingNormalizedStrings(extendedContent.ExtendedMod.ModNameAliases, modNames), extendedContent.name, "Mod Name");
-            if (authorNames.Count > 0)
-                UpdateRarity(ref returnRarity, GetHighestRarityViaMatchingNormalizedString(extendedContent.AuthorName, authorNames), extendedContent.name, "Author Name");
-
-            return (returnRarity);
-        }
-
-        internal static bool UpdateRarity(ref int currentValue, int newValue, string debugActionObject = null, string debugActionReason = null)
-        {
-            if (newValue > currentValue)
+            foreach (T match in Matches)
             {
-                if (!string.IsNullOrEmpty(debugActionReason))
+                if (match != null)
                 {
-                    if (!string.IsNullOrEmpty(debugActionObject))
-                        DebugHelper.Log($"Raised Rarity Of: {debugActionObject} From ({currentValue}) To ({newValue}) Due To Matching {debugActionReason}", DebugType.Developer);
-                    else
-                        DebugHelper.Log($"Raised Rarity From ({currentValue}) To ({newValue}) Due To Matching {debugActionReason}", DebugType.Developer);
+                    match.ParentMatchingProperties = this;
+                    match.RefreshName();
                 }
-                currentValue = newValue;
-                return (true);
             }
-            return (false);
         }
 
-        internal static int GetHighestRarityViaMatchingWithinRanges(int comparingValue, List<Vector2WithRarity> matchingVectors)
+        public void UpdateRarity(ref int currentValue, int newValue, Enum matchingType, MatchingStrategyType matchingStrategy)
         {
-            int returnInt = 0;
-            foreach (Vector2WithRarity vectorWithRarity in matchingVectors)
-                if (vectorWithRarity.Rarity > returnInt)
-                    if ((comparingValue >= vectorWithRarity.Min) && (comparingValue <= vectorWithRarity.Max))
-                        returnInt = vectorWithRarity.Rarity;
-            return (returnInt);
-        }
-
-        internal static int GetHighestRarityViaMatchingNormalizedString(string comparingString, List<StringWithRarity> matchingStrings)
-        {
-            int returnInt = 0;
-            foreach (StringWithRarity stringWithRarity in matchingStrings)
-                if (stringWithRarity.Rarity > returnInt && stringWithRarity.Name.EqualsSanitized(comparingString))
-                    returnInt = stringWithRarity.Rarity;
-            return (returnInt);
-        }
-
-        internal static int GetHighestRarityViaMatchingNormalizedTags(List<ContentTag> comparingTags, List<StringWithRarity> matchingStrings)
-        {
-            int returnInt = 0;
-            foreach (ContentTag comparingTag in comparingTags)
-            {
-                int rarity = GetHighestRarityViaMatchingNormalizedString($"{comparingTag}", matchingStrings);
-                if (rarity > returnInt)
-                    returnInt = rarity;
-            }
-            return (returnInt);
-        }
-
-        internal static int GetHighestRarityViaMatchingNormalizedStrings(List<string> comparingStrings, List<StringWithRarity> matchingStrings)
-        {
-            int returnInt = 0;
-            foreach (string comparingString in comparingStrings)
-            {
-                int rarity = GetHighestRarityViaMatchingNormalizedString(comparingString, matchingStrings);
-                if (rarity > returnInt)
-                    returnInt = rarity;
-            }
-            return (returnInt);
+            string weightString = ((currentValue == -1) ? string.Empty : $"({currentValue}) -> ") + $"({newValue})";
+            DebugHelper.Log($"{((currentValue == -1) ? "Setting" : "Updating")} weights for '{name}' ({MatchingStrategy}): {weightString} due to match: [{matchingType} ({matchingStrategy})]", DebugType.Developer);
+            currentValue = newValue;
         }
     }
 }
