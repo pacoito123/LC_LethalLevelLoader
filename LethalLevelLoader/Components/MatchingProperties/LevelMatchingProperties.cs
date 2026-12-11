@@ -69,8 +69,8 @@ namespace LethalLevelLoader
                 Matches.Add(new(LevelMatch.LevelMatchingType.AuthorNames, default, newAuthorNames));
             if (newLevelTags?.Count > 0)
                 Matches.Add(new(LevelMatch.LevelMatchingType.LevelTags, default, newLevelTags));
-            /* if (newRoutePrices?.Count > 0)
-                Matches.Add(new(LevelMatch.LevelMatchingType.CurrentRoutePrice, default, newRoutePrices)); */
+            if (newRoutePrices?.Count > 0)
+                Matches.Add(new(LevelMatch.LevelMatchingType.CurrentRoutePrice, default, [.. currentRoutePrice]));
             if (newCurrentWeathers?.Count > 0)
                 Matches.Add(new(LevelMatch.LevelMatchingType.CurrentWeather, default, newCurrentWeathers));
             if (newPlanetNames?.Count > 0)
@@ -87,8 +87,8 @@ namespace LethalLevelLoader
                 Matches.Add(new(LevelMatch.LevelMatchingType.AuthorNames, default, authorNames));
             if (levelTags.Count > 0)
                 Matches.Add(new(LevelMatch.LevelMatchingType.LevelTags, default, levelTags));
-            /* if (currentRoutePrice.Count > 0)
-                Matches.Add(new(LevelMatch.LevelMatchingType.CurrentRoutePrice, default, currentRoutePrice)); */
+            if (currentRoutePrice.Count > 0)
+                Matches.Add(new(LevelMatch.LevelMatchingType.CurrentRoutePrice, default, [.. currentRoutePrice]));
             if (currentWeather.Count > 0)
                 Matches.Add(new(LevelMatch.LevelMatchingType.CurrentWeather, default, currentWeather));
             if (planetNames.Count > 0)
@@ -99,7 +99,7 @@ namespace LethalLevelLoader
                 modNames.Clear();
                 authorNames.Clear();
                 levelTags.Clear();
-                // currentRoutePrice.Clear();
+                currentRoutePrice.Clear();
                 currentWeather.Clear();
                 planetNames.Clear();
             }

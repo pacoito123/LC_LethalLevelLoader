@@ -15,7 +15,7 @@ namespace LethalLevelLoader
             LevelMatchingType.ModNames => (matchingString.Name.EqualsSanitized(extendedLevel.ModName)),
             LevelMatchingType.AuthorNames => (matchingString.Name.EqualsSanitized(extendedLevel.AuthorName)),
             LevelMatchingType.LevelTags => (extendedLevel.ContentTags.FindIndex(levelTag => matchingString.Name.EqualsSanitized($"{levelTag}")) != -1),
-            LevelMatchingType.CurrentRoutePrice => (false), // Gulp...
+            LevelMatchingType.CurrentRoutePrice => (matchingString.EvaluateRange(extendedLevel.RoutePrice)),
             LevelMatchingType.CurrentWeather => (matchingString.Name.EqualsSanitized($"{extendedLevel.SelectableLevel.currentWeather}")),
             LevelMatchingType.PlanetNames => (matchingString.Name.EqualsSanitized($"{extendedLevel.NumberlessPlanetName}") || matchingString.Name.EqualsSanitized($"{extendedLevel.SelectableLevel.PlanetName}")),
             _ => (false),

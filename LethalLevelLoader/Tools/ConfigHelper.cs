@@ -45,7 +45,7 @@ namespace LethalLevelLoader
                 if (!int.TryParse(splitStringData.Item2, out int rarity)) { }
                 if (clampRarity != Vector2.zero)
                     rarity = Math.Clamp(rarity, Mathf.RoundToInt(clampRarity.x), Mathf.RoundToInt(clampRarity.y));
-                returnList.Add(new Vector2WithRarity(new Vector2(x, y), rarity));
+                returnList.Add(new Vector2WithRarity(x, y, rarity));
             }
             return (returnList);
         }

@@ -60,7 +60,7 @@ namespace LethalLevelLoader
     }
 
     [Serializable]
-    public class StringWithRarity(string newName, int newRarity)
+    public partial class StringWithRarity(string newName, int newRarity)
     {
         [SerializeField]
         private string _name = newName;
@@ -72,7 +72,7 @@ namespace LethalLevelLoader
         [HideInInspector] public string Name { get => (_name); set => _name = value; }
         [HideInInspector] public int Rarity { get => (_rarity); set => _rarity = value; }
 
-        public override string ToString() => $"\"{Name}\" ({Rarity})";
+        public override string ToString() => $"{Name}:{Rarity}";
     }
 
     [Serializable]
@@ -87,7 +87,7 @@ namespace LethalLevelLoader
 
         public Vector2WithRarity(Vector2 vector2, int newRarity) : this(vector2.x, vector2.y, newRarity) { }
 
-        public override string ToString() => $"[{Min}..{Max}] ({Rarity})";
+        public override string ToString() => $"{Min}..{Max}:{Rarity}";
     }
 
     [Serializable]
@@ -103,6 +103,6 @@ namespace LethalLevelLoader
         [HideInInspector] public AnimationClip Clip { readonly get => (_clip); set => _clip = value; }
         [HideInInspector] public int Rarity { readonly get => (_rarity); set => _rarity = value; }
 
-        public override readonly string ToString() => $"\"{((Clip != null) ? Clip.name : "<null>")}\" ({Rarity})";
+        public override readonly string ToString() => $"{((Clip != null) ? Clip.name : "<null>")}:{Rarity}";
     }
 }
