@@ -9,7 +9,6 @@ namespace LethalLevelLoader
     {
         public const char indexSeparator = ',';
         public const char keyPairSeparator = ':';
-        public const char vectorSeparator = '-';
         public const string emptyDefaultValues = "Default Values Were Empty";
 
         public static List<StringWithRarity> ConvertToStringWithRarityList(string inputString, Vector2 clampRarity)
@@ -26,26 +25,6 @@ namespace LethalLevelLoader
                 if (clampRarity != Vector2.zero)
                     rarity = Math.Clamp(rarity, Mathf.RoundToInt(clampRarity.x), Mathf.RoundToInt(clampRarity.y));
                 returnList.Add(new StringWithRarity(levelName, rarity));
-            }
-            return (returnList);
-        }
-
-        public static List<Vector2WithRarity> ConvertToVector2WithRarityList(string inputString, Vector2 clampRarity)
-        {
-            string[] splitStrings = SplitStringsByIndexSeparator(inputString);
-            if (splitStrings.Length == 0) return [];
-
-            List<Vector2WithRarity> returnList = new List<Vector2WithRarity>(splitStrings.Length);
-            for (int i = 0; i < splitStrings.Length; i++)
-            {
-                (string, string) splitStringData = SplitStringByKeyPairSeparator(splitStrings[i]);
-                (string, string) splitVectorData = SplitStringByVectorSeparator(splitStringData.Item1);
-                if (!float.TryParse(splitVectorData.Item1, out float x)) { } // TODO: Log invalid strings.
-                if (!float.TryParse(splitVectorData.Item2, out float y)) { }
-                if (!int.TryParse(splitStringData.Item2, out int rarity)) { }
-                if (clampRarity != Vector2.zero)
-                    rarity = Math.Clamp(rarity, Mathf.RoundToInt(clampRarity.x), Mathf.RoundToInt(clampRarity.y));
-                returnList.Add(new Vector2WithRarity(x, y, rarity));
             }
             return (returnList);
         }
@@ -147,21 +126,6 @@ namespace LethalLevelLoader
             return str.ToString();
         }
 
-        public static string Vector2WithRaritiesToString(Vector2WithRarity[] values)
-        {
-            if (values.Length == 0) return emptyDefaultValues;
-            StringBuilder str = new StringBuilder();
-            for (int i = 0; i < values.Length; i++)
-            {
-                Vector2WithRarity value = values[i];
-                str.Append(value.Min + vectorSeparator + value.Max + keyPairSeparator + value.Rarity);
-
-                if (i != values.Length - 1)
-                    str.Append(indexSeparator);
-            }
-            return str.ToString();
-        }
-
         public static string[] SplitStringsByIndexSeparator(string inputString)
         {
             return SplitStringByCharacter(inputString, indexSeparator);
@@ -170,11 +134,6 @@ namespace LethalLevelLoader
         public static (string, string) SplitStringByKeyPairSeparator(string inputString)
         {
             return SplitStringPairByCharacter(inputString, keyPairSeparator);
-        }
-
-        public static (string, string) SplitStringByVectorSeparator(string inputString)
-        {
-            return SplitStringPairByCharacter(inputString, vectorSeparator);
         }
 
         public static (string, string) SplitStringPairByCharacter(string inputString, char separator)

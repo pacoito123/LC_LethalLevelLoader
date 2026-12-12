@@ -163,7 +163,7 @@ namespace LethalLevelLoader.Tools
                 manualLevelNames = BindValue("Manual Level Names List", $"Add this Dungeon to a Level's randomization pool based on matching Level Names. (Minimum: 0, Maximum: {maxWeight})", ConfigHelper.StringWithRaritiesToString([.. extendedDungeonFlow.LevelMatchingProperties.planetNames]));
 
                 dynamicLevelTags = BindValue("Dynamic Level Tags List", $"Add this Dungeon to a Level's randomization pool based on matching Level Tags. (Minimum: 0, Maximum: {maxWeight})", ConfigHelper.StringWithRaritiesToString([.. extendedDungeonFlow.LevelMatchingProperties.levelTags]));
-                dynamicRoutePrices = BindValue("Dynamic Route Price List", $"Add this Dungeon to a Level's randomization pool based on matching Route Prices. (Minimum: 0, Maximum: {maxWeight})", ConfigHelper.Vector2WithRaritiesToString([.. extendedDungeonFlow.LevelMatchingProperties.currentRoutePrice]));
+                dynamicRoutePrices = BindValue("Dynamic Route Price List", $"Add this Dungeon to a Level's randomization pool based on matching Route Prices. (Minimum: 0, Maximum: {maxWeight})", ConfigHelper.StringWithRaritiesToString([.. extendedDungeonFlow.LevelMatchingProperties.currentRoutePrice]));
 
                 if (enableContentConfiguration.Value == true)
                 {
@@ -176,11 +176,11 @@ namespace LethalLevelLoader.Tools
                     extendedDungeonFlow.DynamicDungeonSizeMinMax = new Vector2(minimumDungeonSizeMultiplier.Value, maximumDungeonSizeMultiplier.Value);
                     extendedDungeonFlow.DynamicDungeonSizeLerpRate = restrictDungeonSizeScaler.Value;
 
-                    extendedDungeonFlow.LevelMatchingProperties.modNames = ConfigHelper.ConvertToStringWithRarityList(manualModNames.Value, new Vector2(0, maxWeight));
+                    /* extendedDungeonFlow.LevelMatchingProperties.modNames = ConfigHelper.ConvertToStringWithRarityList(manualModNames.Value, new Vector2(0, maxWeight));
                     extendedDungeonFlow.LevelMatchingProperties.planetNames = ConfigHelper.ConvertToStringWithRarityList(manualLevelNames.Value, new Vector2(0, maxWeight));
 
-                    extendedDungeonFlow.LevelMatchingProperties.currentRoutePrice = ConfigHelper.ConvertToVector2WithRarityList(dynamicRoutePrices.Value, new Vector2(0, maxWeight));
-                    extendedDungeonFlow.LevelMatchingProperties.levelTags = ConfigHelper.ConvertToStringWithRarityList(dynamicLevelTags.Value, new Vector2(0, maxWeight));
+                    extendedDungeonFlow.LevelMatchingProperties.currentRoutePrice = ConfigHelper.ConvertToStringWithRarityList(dynamicRoutePrices.Value, new Vector2(0, maxWeight));
+                    extendedDungeonFlow.LevelMatchingProperties.levelTags = ConfigHelper.ConvertToStringWithRarityList(dynamicLevelTags.Value, new Vector2(0, maxWeight)); */
 
                     foreach (StringWithRarity stringWithRarity in ConfigHelper.ConvertToStringWithRarityList(dynamicLevelTags.Value, new Vector2(0, maxWeight)))
                         DebugHelper.Log(stringWithRarity.Name + " | " + stringWithRarity.Rarity, DebugType.Developer);
